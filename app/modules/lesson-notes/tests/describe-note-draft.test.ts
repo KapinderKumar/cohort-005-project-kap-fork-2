@@ -58,7 +58,7 @@ describe("describeNoteDraft", () => {
   it("does not allow saving a blank draft", () => {
     const view = describeNoteDraft({
       draft: "   \n ",
-      saved: null,
+      saved,
       isSaving: false,
       error: undefined,
     });
@@ -120,5 +120,28 @@ describe("describeNoteDraft", () => {
       error: "Nope",
     });
     expect(view.status).toEqual({ kind: "saving" });
+  });
+
+  it("treats a draft that differs only by surrounding whitespace as saved", () => {
+    // The action trims before storing, so "hello " saves as "hello".
+    const view = describeNoteDraft({
+      draft: `${saved.body} \n`,
+      saved,
+      isSaving: false,
+      error: undefined,
+    });
+    expect(view.status).toEqual({ kind: "saved", savedAt: saved.updatedAt });
+    expect(view.canSave).toBe(false);
+  });
+
+  it("measures the limit on the trimmed draft, as the action does", () => {
+    const view = describeNoteDraft({
+      draft: `${"a".repeat(MAX_NOTE_LENGTH)}   `,
+      saved: null,
+      isSaving: false,
+      error: undefined,
+    });
+    expect(view.status).toEqual({ kind: "unsaved" });
+    expect(view.canSave).toBe(true);
   });
 });

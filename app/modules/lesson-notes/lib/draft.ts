@@ -22,17 +22,24 @@ export type NoteDraftView = {
   maxLength: number;
 };
 
-export function describeDraft({
+/**
+ * What the lesson note editor shows for the Student's current draft: the
+ * save status line, whether Save is enabled, and the character count.
+ */
+export function describeNoteDraft({
   draft,
   saved,
   isSaving,
   error,
 }: NoteDraftInput): NoteDraftView {
-  const length = draft.length;
+  // The action trims before it checks the length and stores the note, so
+  // compare and count what it would store, not what is in the textarea.
+  const stored = draft.trim();
+  const length = stored.length;
   const over = length - MAX_NOTE_LENGTH;
-  const dirty = draft !== (saved?.body ?? "");
-  // The action trims and rejects a blank note, so a blank draft cannot save.
-  const blank = draft.trim().length === 0;
+  const dirty = stored !== (saved?.body ?? "");
+  // The action rejects a blank note, so a blank draft cannot save.
+  const blank = length === 0;
 
   const canSave = !isSaving && dirty && !blank && over <= 0;
 
