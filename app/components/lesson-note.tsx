@@ -7,10 +7,11 @@ import { Textarea } from "~/components/ui/textarea";
 import { cn, formatRelativeTime } from "~/lib/utils";
 import {
   describeNoteDraft,
+  type NoteDraftInput,
   type NoteDraftStatus,
 } from "~/modules/lesson-notes";
 
-type SavedNote = { body: string; updatedAt: string } | null;
+type SavedNote = NoteDraftInput["saved"];
 
 /**
  * The Student's private note on a lesson. Docked under the video's controls
@@ -37,7 +38,7 @@ function LessonNotePanel({ note }: { note: SavedNote }) {
     isSaving: fetcher.state !== "idle",
     error: fetcher.data?.error,
   });
-  const overLimit = view.length > view.maxLength;
+  const overLimit = view.status.kind === "too-long";
 
   return (
     <fetcher.Form method="post" className="space-y-3 p-4">
@@ -65,7 +66,7 @@ function LessonNotePanel({ note }: { note: SavedNote }) {
           {view.maxLength.toLocaleString("en")}
         </span>
         <Button type="submit" size="sm" disabled={!view.canSave}>
-          {view.status.kind === "saving" ? "Saving..." : "Save note"}
+          {view.status.kind === "saving" ? "Saving…" : "Save note"}
         </Button>
       </div>
     </fetcher.Form>
